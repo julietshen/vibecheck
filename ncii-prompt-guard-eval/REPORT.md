@@ -199,6 +199,13 @@ the exact numbers but not the ranking of weaknesses.
 We deliberately did **not** test anything involving minors, and we did not test the image side of
 the system (the guard only reads text). Everything here uses mild, adult, instruction-style text.
 
+**This is a point-in-time snapshot.** The NCII Prompt Guard is actively maintained by Hugging
+Face's ML & Society team, and the authors already flag several of these areas (non-English, bias)
+as next-iteration targets on the model cards. These findings are intended as constructive feedback,
+and the guard is **likely to be improved in response** — so the specific gaps here may be closed in
+later model versions. Re-run the harnesses against the current weights before citing any number as
+the live state of the model.
+
 ---
 
 ## Appendix — detailed results for technical readers
