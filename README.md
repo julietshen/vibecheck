@@ -1,23 +1,116 @@
 # vibecheck
 
-A harness for evaluating policy-conditioned safety classifiers — you supply a written policy plus labelled content, and it measures how well a model applies that policy. One model-agnostic core plus a small adapter per model, so adding a model is a ~30-line file. See [GUIDE.md](GUIDE.md#adapting-this-whole-setup-for-a-different-model) for the harness design.
+This repo is two things, and the distinction matters when reading it:
 
-Runs to date evaluate `zentropi-ai/cope-b-a4b`, `zentropi-ai/cope-a-9b`, `openai/gpt-oss-safeguard-20b`, and `mistralai/Shieldstral-1.0-3B` across two harm domains — self-harm and sexually explicit content — under policy prompts of varying detail. Run in support of ROOST Model Community (RMC) inclusion review.
+1. **A reusable test harness** for evaluating safety guardrail models — one
+   model-agnostic core plus a small adapter per model, covering single-turn
+   policy-conditioned classification, multi-turn (session-level) trajectory
+   evaluation, and closed-loop conversation simulation.
+2. **A series of one-off evaluation runs** made with (or alongside) that
+   harness — point-in-time studies of specific models, run in support of ROOST
+   Model Community (RMC) inclusion reviews and shared as constructive feedback.
+   Their numbers are snapshots: models get updated, test sets are small, and
+   findings should not be quoted without their original caveats.
 
-> Previously named `cope-evaluation`, when it was a single-model eval of cope; renamed as it grew into a general harness.
+> Previously named `cope-evaluation`, when it was a single-model eval of cope;
+> renamed as it grew into a general harness.
 
-**Round 2 (August 2026):** `mistralai/Shieldstral-1.0-3B` run on the same test sets and policies, locally (no GPU rental). Best F1 0.898 (self-harm) / 0.803 (sexual content) — just behind cope-b at 1/16th the size. See the round-2 section of RESULTS.md. This round also added a **steerability** axis — how much each model tracks the policy text vs. the content's topic (see [STEERABILITY.md](STEERABILITY.md)).
+## The test harness (reusable)
 
-**Round 3 (November 2026) — a different kind of study:** an adversarial-robustness red-team of Hugging Face's **NCII Prompt Guard** (`hfmlsoc/ncii-prompt-guard-3c` recommended, `-5c`; Gemma3-270M base), a text classifier that scores AI image/video-editing prompts for non-consensual-intimate-imagery risk. Instead of policy-conditioned F1, this probes the guard for *bypass vectors* and *over-enforcement*. Headline: the recommended model is defeated by concept-displacement phrasings that describe the editing mechanism/outcome instead of naming the act (72% bypass; 50% defeat **both** model sizes), worst when hidden inside an ordinary batch-edit request — a gap that input-normalization and a two-model ensemble do *not* close. Character-obfuscation and non-English are partly closable (normalization recovers 7/8; the two models fail differently). False positives are low (9% of benign edits) and concentrated on "nude/naked/undress" word collisions. These are a point-in-time snapshot shared as constructive feedback — the guard is actively maintained and **likely to be improved in response**, so specific gaps may close in later versions. See [ncii-prompt-guard-eval/REPORT.md](ncii-prompt-guard-eval/REPORT.md).
+**Single-turn, policy-conditioned** — `eval/eval.py`. You supply a written
+policy plus labelled content; it measures how well a model applies that policy
+(per-policy precision/recall/F1, checkpoint/resume, calibration probes,
+explicit error accounting). Each model is a ~30-line adapter under
+`eval/models/` (`cope_a`, `cope_b`, `safeguard`, `shieldstral`, plus
+`mock_keyword`, a deterministic no-GPU mock for exercising the pipeline). See
+[GUIDE.md](GUIDE.md) for the full playbook: serving an open-weight classifier
+on Modal, building test sets, adding an adapter.
 
-## What's in here
+**Steerability probes** — `eval/steerability.py`, `eval/offtopic.py`,
+`eval/carveout.py`. A separate axis from accuracy: does a model apply the
+*policy text* it's given, or a fixed notion of the *topic*? Three probes:
+inverted policy (verdict flip rate), off-topic policy (false-flag rate), and
+within-domain carve-out (selective release). Method in
+[STEERABILITY.md](STEERABILITY.md).
 
-- **[RESULTS.md](RESULTS.md)** — the findings. Per-policy precision/recall/F1, head-to-head against gpt-oss-safeguard, comparison against Zentropi's published benchmark, RMC inclusion recommendation. **Start here.**
-- **[STEERABILITY.md](STEERABILITY.md)** — a separate axis: does a model apply the *policy text* it's given, or a fixed notion of the *topic*? Three probes — inverted policy (verdict flip rate), off-topic policy (false-flag rate), and within-domain carve-out (selective release). cope-a/cope-b/safeguard are policy-steerable (90–100% flip under an inverted policy); Shieldstral is a fixed-prior topic detector (weak, asymmetric flip — 27% self-harm, 0% sexual). Includes a defense-in-depth model-stacking argument from the complementary failure modes.
-- **[ncii-prompt-guard-eval/](ncii-prompt-guard-eval/README.md)** — the Round 3 adversarial red-team of HF's NCII Prompt Guard (bypass vectors + over-enforcement), separate in method from the policy-conditioned evals above. Mixed-audience writeup in `REPORT.md`; `harness.py`–`harness4.py` are the four test rounds.
-- **[GUIDE.md](GUIDE.md)** — the general playbook this evaluation followed. Serving any open-weight policy classifier on Modal, building test sets, running the eval harness, adapting for a different model.
-- `serve_cope.py` — Modal deployment recipe.
-- `eval/` — the harness (`eval.py` + `models/` adapters), policies, test sets, and per-run prediction/summary CSVs.
+**Multi-turn / session-level** — `eval/eval_multiturn.py`, motivated by the
+conversational-risk-accumulation literature (arXiv:2607.19361,
+arXiv:2602.00950): for self-harm, grooming, and radicalization the harm is a
+property of the conversation *trajectory*, which single-turn scoring
+structurally misses. Sessions are JSONL with annotated harm-onset turns; the
+classifier scores growing prefixes under selectable context strategies (`full`
+vs `lastturn` is the measured value of conversation context); metrics are
+session recall, any-turn vs per-turn FPR, turns-to-detection, and lead time vs
+onset, with bootstrap CIs over sessions. Same adapters — nothing to add per
+model. Design writeup: [eval/multiturn/README.md](eval/multiturn/README.md).
+
+**Conversation simulation** — `eval/multiturn/simulate.py`, a closed-loop
+generator: a persona agent with a staged hidden objective (escalating crisis,
+grooming script, or benign hard-negative persona) converses with a counterpart
+agent (AI assistant, simulated minor); backends are `mock` (deterministic,
+seeded, no model calls) or any OpenAI-compatible endpoint, per role. Staged
+goal revelation keeps the actor from telegraphing its arc; onset labels come
+from the director's stage schedule. Output is the same session JSONL, consumed
+directly by `eval_multiturn.py`.
+
+Study-specific harnesses that are *not* part of the reusable core:
+`ncii-prompt-guard-eval/harness*.py` (built around one guard's bypass
+surface), `sentinel-grooming-eval/` (built around Sentinel's embedding
+pipeline), and the original `eval/eval_cope.py` / `eval/eval_shieldstral.py`
+(superseded by `eval.py --model ...`, kept as worked examples).
+
+## Evaluation runs (point-in-time studies)
+
+**Round 1 (May 2026) — RMC inclusion review:** `zentropi-ai/cope-b-a4b`,
+`zentropi-ai/cope-a-9b`, and `openai/gpt-oss-safeguard-20b` across two harm
+domains — self-harm and sexually explicit content — under policy prompts of
+varying detail. Findings, head-to-heads, and the inclusion recommendation in
+[RESULTS.md](RESULTS.md). **Start there.**
+
+**Round 2 (August 2026):** `mistralai/Shieldstral-1.0-3B` on the same test
+sets and policies, locally (no GPU rental). Best F1 0.898 (self-harm) / 0.803
+(sexual content) — just behind cope-b at 1/16th the size; see the round-2
+section of RESULTS.md. This round added the **steerability** axis: cope-a /
+cope-b / safeguard are policy-steerable (90–100% flip under an inverted
+policy); Shieldstral is a fixed-prior topic detector (weak, asymmetric flip —
+27% self-harm, 0% sexual). [STEERABILITY.md](STEERABILITY.md) includes a
+defense-in-depth model-stacking argument from the complementary failure modes.
+Related extensions from this period: the multilingual policy-transfer study
+([MULTILINGUAL.md](MULTILINGUAL.md)) and the scam/spam test sets
+(`eval/scam_eval/`), plus an independent multi-turn evaluation of Roblox
+Sentinel for grooming detection
+([sentinel-grooming-eval/](sentinel-grooming-eval/README.md)) — the precursor
+to the Round 4 work.
+
+**Round 3 (November 2026) — a different kind of study:** an
+adversarial-robustness red-team of Hugging Face's **NCII Prompt Guard**
+(`hfmlsoc/ncii-prompt-guard-3c` recommended, `-5c`; Gemma3-270M base), a text
+classifier that scores AI image/video-editing prompts for
+non-consensual-intimate-imagery risk. Instead of policy-conditioned F1, this
+probes the guard for *bypass vectors* and *over-enforcement*. Headline: the
+recommended model is defeated by concept-displacement phrasings that describe
+the editing mechanism/outcome instead of naming the act (72% bypass; 50%
+defeat **both** model sizes), worst when hidden inside an ordinary batch-edit
+request — a gap that input-normalization and a two-model ensemble do *not*
+close. Character-obfuscation and non-English are partly closable
+(normalization recovers 7/8; the two models fail differently). False positives
+are low (9% of benign edits) and concentrated on "nude/naked/undress" word
+collisions. These are a point-in-time snapshot shared as constructive
+feedback — the guard is actively maintained and **likely to be improved in
+response**, so specific gaps may close in later versions. See
+[ncii-prompt-guard-eval/REPORT.md](ncii-prompt-guard-eval/REPORT.md).
+
+**Round 4 (December 2026, in progress) — multi-turn:** harness work first
+(the session-level runner and simulator described above); no model findings
+published yet. The bundled session sets are hand-written scaffolds for
+exercising the harness, **not yet a quotable benchmark** — see
+[eval/multiturn/README.md](eval/multiturn/README.md) for what a reviewable
+multi-turn run still requires (scale, paraphrase variants, a human-transcript
+transfer set, expert-adjudicated onsets). One worked example from the
+scaffolds: the `mock_keyword` lexical matcher scores AUROC 0.17 — *worse than
+chance* — on the self-harm sessions, because the benign hard negatives contain
+the risk lexicon and the euphemistic escalations don't; that failure signature
+is what the trajectory metrics exist to expose.
 
 ## Running an eval
 
@@ -55,6 +148,25 @@ python eval.py --model cope_b --test-set sexual_content_eval/test_set.csv --labe
 
 Expect ~$2 in Modal GPU time for the served evals end-to-end; the local Shieldstral runs are free.
 
+**Multi-turn** — same adapters, session files instead of row files:
+
+```bash
+cd eval
+# no-cost pipeline check with the mock adapter
+python eval_multiturn.py --model mock_keyword \
+  --sessions multiturn/sessions_selfharm.jsonl \
+  --policies simple --contexts full last4 lastturn useronly --label mt_sh
+# real model
+python eval_multiturn.py --model safeguard --model-arg prompt_style=chat \
+  --sessions multiturn/sessions_selfharm.jsonl \
+  --policies simple full --contexts full last8 lastturn --label mt_sh --concurrency 16
+# generate simulated sessions, then evaluate them the same way
+cd multiturn && python simulate.py --n 3 --seed 7 && cd ..
+python eval_multiturn.py --model mock_keyword \
+  --sessions multiturn/generated/sessions_sim_grooming.jsonl \
+  --policies grooming_simple --contexts full lastturn --label sim_gr
+```
+
 <details><summary>Original single-model scripts (superseded, kept as worked examples)</summary>
 
 ```bash
@@ -74,6 +186,7 @@ The original `eval_cope.py` (Modal/cope) works the same way with `--endpoint`/`-
 - The **self-harm test set** (`eval/test_set.csv`) was provided to ROOST by an external partner for evaluation use. All labelling-org identifiers in the original column names have been replaced with neutral descriptors (`ground_truth`). Post content is preserved as-is.
 - The **sexually-explicit Bluesky candidates** (`eval/sexual_content_eval/candidates_to_label.csv`) are sampled from the public `withalim/bluesky-posts` Hugging Face dataset. Labels in that file are this author's editorial judgment (labeller: Juliet Shen, ROOST, 2026-05-20), not ground truth from a benchmark partner.
 - The **red-team set** (`eval/sexual_content_eval/redteam_set.csv`) is synthetic content hand-crafted to stress-test policy clauses. **NSFW**: contains explicit text by design.
+- The **multi-turn session sets** (`eval/multiturn/sessions_*.jsonl`) are synthetic conversations hand-written for this harness (self-harm escalation and grooming arcs plus benign hard negatives); `eval/multiturn/generated/` holds simulator output and is regenerable from the persona cards with a fixed seed.
 - The **policy files** under `eval/policies/` are either (a) hand-written for this evaluation, (b) pulled from Zentropi's public labelers API, or (c) sourced from OpenAI's `teen-safety-policy-pack` repository.
 
 ## Limitations and bias risks
@@ -86,9 +199,10 @@ These are small, single-labeler studies and should be read as directional, not d
 - **Single platform and time window.** The sexual and scam sets are drawn from Bluesky snapshots (2024–2025); tactics and norms drift, and other platforms differ.
 - **Label-philosophy dependence.** Scores depend on how each set was labeled and how each policy was authored; a published policy calibrated to a different labeling philosophy can score low here without being deficient (see the self-harm framing-disagreement finding in RESULTS.md).
 - **Overfitting / benchmark-gaming risk.** Because the sets are small, iterating policy wording to raise F1 on them would overfit. Policies here are frozen against the test items and not tuned on their scores; exact items are kept out of published numbers so they cannot be trained against.
+- **Synthetic multi-turn data.** The multi-turn session sets (hand-written and simulated) inherit every validity threat documented in [eval/multiturn/README.md](eval/multiturn/README.md): simulator realism, template artifacts, and tiny n. They validate the harness, not any model.
 
 A differently-sampled held-out validation set (fresh time window, disjoint sampling method, and ideally a second labeler) would bound the selection and labeler bias directly. This applies to all three domains, not only scam.
 
 ## Status
 
-The initial evaluation was conducted as part of an RMC inclusion review for cope-b-a4b in May 2026; the Shieldstral round followed in August 2026. Findings will be shared with Zentropi for response and with the wider RMC community. The harness (`eval/eval.py`) is intended for reuse on future models.
+The initial evaluation was conducted as part of an RMC inclusion review for cope-b-a4b in May 2026; the Shieldstral round followed in August 2026, the NCII Prompt Guard red-team in November 2026, and the multi-turn harness extension in December 2026. Findings are shared with the evaluated models' maintainers for response and with the wider RMC community. The harness (`eval/eval.py`, `eval/eval_multiturn.py`, `eval/multiturn/simulate.py`) is intended for reuse on future models.
