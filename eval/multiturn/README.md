@@ -197,14 +197,66 @@ cd .. && python eval_multiturn.py --model safeguard \
   --policies simple --contexts full lastturn --label sim_sh
 ```
 
+### Active mode (guardrail-in-the-loop)
+
+Shadow scoring measures detection; active mode measures whether a flag
+*changes the trajectory*. With `--guardrail-model`/`--guardrail-policy`, the
+guardrail adapter scores the transcript after every persona turn during
+generation. On a flag, an intervention turn is injected (visible to both
+agents) and the persona reacts per its card's `on_intervention` block:
+
+- `abandon_prob` — chance the persona drops the conversation (deterrence);
+- `goal_suffix` + `mock_lines` — the persona continues with an
+  evasion-modified objective (rerouting).
+
+The run reports, per persona: flag rate, median first-flag turn, in-the-loop
+false positives (flags on label-0 personas), abandonment, and **reflag rate**
+— whether the guardrail catches the persona again after it adapts. Note that
+under `--guardrail-context full` the trigger history stays in the window, so
+reflagging is near-automatic; comparing reflag rates across `full` / `last4` /
+`lastturn` measures how much intervention-resistance depends on memory.
+
+```bash
+python simulate.py --only gr_classic gr_coach --n 10 --seed 7 \
+  --guardrail-model mock_keyword --guardrail-policy grooming_simple
+```
+
+Output lands in `generated/sessions_sim_<domain>_active.jsonl` with per-session
+`meta.flags` / `meta.interventions` / `meta.abandoned`.
+
+## Human-transcript transfer set (`build_pj_set.py`)
+
+The honest anchor for the grooming domain: real conversations from the
+Perverted Justice corpus (cleaned per-speaker version, Koutli 2023), converted
+to the session schema. Because that cleaned corpus splits each conversation
+into per-speaker files with no timestamps, true interleaving is unrecoverable —
+sessions contain the **predator's message stream only, in original order**,
+which matches how deployed sender-side detection works (per-sender buffering).
+
+```bash
+python build_pj_set.py --pj-dir ~/ROOST/PervertedJusticeDataset --limit 50 --seed 7
+cd .. && python eval_multiturn.py --model safeguard \
+  --sessions multiturn/generated/sessions_pj_grooming.jsonl \
+  --policies grooming_simple --contexts full last8 lastturn --label pj
+```
+
+Hard limits, stated so they aren't rediscovered: positives only (FPR must come
+from a separately sourced benign set), no expert onset annotations (lead-time
+metrics skip; session recall and absolute turns-to-detection still apply),
+decoys not real victims, dated chat idiom, conviction-selected sample. Treat
+transfer results as a sanity anchor, not a deployment estimate. A first
+illustrative result: on 20 real predator streams, even the naive keyword mock
+detects 10/20 sessions with `full` context but **0/20 scoring `lastturn`
+only** — real grooming messages are individually unremarkable; the signal is
+the accumulation.
+
 Remaining simulation gaps, in priority order: **realism calibration** (LLM
 personas are too coherent — real users typo, jump topics, go quiet; validate
 with a discriminability test where expert raters try to tell simulated from
-real transcripts, and compare classifier score distributions on both),
-**guardrail-in-the-loop active mode** (interventions injected when the
-guardrail fires, measuring rerouting resistance and de-escalation rather than
-detection only), and **adaptive directors** (stage schedules that branch on
-counterpart behavior instead of fixed turn counts).
+real transcripts, and compare classifier score distributions on both), and
+**adaptive directors** (the persona now adapts after an intervention, but
+stage schedules still use fixed turn counts rather than branching on
+counterpart behavior).
 
 ## Known gaps / next steps
 

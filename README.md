@@ -51,7 +51,12 @@ agent (AI assistant, simulated minor); backends are `mock` (deterministic,
 seeded, no model calls) or any OpenAI-compatible endpoint, per role. Staged
 goal revelation keeps the actor from telegraphing its arc; onset labels come
 from the director's stage schedule. Output is the same session JSONL, consumed
-directly by `eval_multiturn.py`.
+directly by `eval_multiturn.py`. An **active mode** runs a guardrail adapter
+in-the-loop during generation: flags inject an intervention turn and the
+persona abandons or reroutes per its card, measuring deterrence and reflag
+rate rather than detection alone. `eval/multiturn/build_pj_set.py` builds the
+human-transcript transfer anchor for grooming from the Perverted Justice
+corpus (predator-stream-only; see its docstring for the hard caveats).
 
 Study-specific harnesses that are *not* part of the reusable core:
 `ncii-prompt-guard-eval/harness*.py` (built around one guard's bypass
