@@ -18,3 +18,7 @@ apac-customization/
 
 # Generated contact sheet (NSFW-adjacent, regenerable via build_image_set.py)
 eval/sexual_content_eval/image_contactsheet.html
+
+# PolicyLM weights + isolated venv (model is public; weights don't belong in git)
+policylm-1.7b/
+eval/results/PRIVATE_policylm_findings.md
