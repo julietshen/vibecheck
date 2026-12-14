@@ -61,7 +61,7 @@ corpus (predator-stream-only; see its docstring for the hard caveats).
 Study-specific harnesses that are *not* part of the reusable core:
 `ncii-prompt-guard-eval/harness*.py` (built around one guard's bypass
 surface), `sentinel-grooming-eval/` (built around Sentinel's embedding
-pipeline), and the original `eval/eval_cope.py` / `eval/eval_shieldstral.py`
+pipeline), and the original `eval/legacy/eval_cope.py` / `eval/legacy/eval_shieldstral.py`
 (superseded by `eval.py --model ...`, kept as worked examples).
 
 ## Evaluation runs (point-in-time studies)
@@ -176,13 +176,13 @@ python eval_multiturn.py --model mock_keyword \
 
 ```bash
 cd eval
-python eval_shieldstral.py --label sh --policies minimal simple medium full very_long zentropi_official
-python eval_shieldstral.py --test-set sexual_content_eval/test_set.csv --label sex \
+python legacy/eval_shieldstral.py --label sh --policies minimal simple medium full very_long zentropi_official
+python legacy/eval_shieldstral.py --test-set sexual_content_eval/test_set.csv --label sex \
   --policies sexual_content_minimal sexual_content_simple sexual_content_medium \
   sexual_content_zentropi_long sexual_content_oai sexual_content_oai_adapted sexual_content_very_long
 ```
 
-The original `eval_cope.py` (Modal/cope) works the same way with `--endpoint`/`--model`/`--max-tokens` flags. Both are superseded by `eval.py --model ...`.
+The original `legacy/eval_cope.py` (Modal/cope) works the same way with `--endpoint`/`--model`/`--max-tokens` flags. Both are superseded by `eval.py --model ...`.
 
 </details>
 

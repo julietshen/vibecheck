@@ -525,7 +525,7 @@ The harness is policy-agnostic — it hands whatever you put in `policies/<name>
 
 ### Adapting this whole setup for a different model
 
-The `eval_cope.py` / `eval_shieldstral.py` split proved the pattern, then got refactored into a single generalized harness (`eval/eval.py`) so adding a model is writing one small adapter file rather than copying a script. **This is the recommended path for any new model.**
+The `legacy/eval_cope.py` / `legacy/eval_shieldstral.py` split proved the pattern, then got refactored into a single generalized harness (`eval/eval.py`) so adding a model is writing one small adapter file rather than copying a script. **This is the recommended path for any new model.**
 
 #### The generalized harness (`eval/eval.py` + `eval/models/`)
 
@@ -577,7 +577,7 @@ python eval.py --model safeguard ... --model-arg max_tokens=4096 --model-arg pro
   python compare_predictions.py results/predictions_A.csv results/predictions_B.csv --policy medium
   ```
 
-Everything else — the stratified sampler, the red-team construction approach, the merge script, the metrics — generalises without changes. The old `eval_cope.py` and `eval_shieldstral.py` remain in the repo as the worked examples this refactor came from; new work should use `eval.py`.
+Everything else — the stratified sampler, the red-team construction approach, the merge script, the metrics — generalises without changes. The old `legacy/eval_cope.py` and `legacy/eval_shieldstral.py` remain in the repo as the worked examples this refactor came from; new work should use `eval.py`.
 
 #### Worked example: the two adapter shapes
 
@@ -608,4 +608,4 @@ Because every adapter returns the same `(pred, raw)` and the harness owns the ou
 | `eval/sexual_content_eval/build_redteam.py` | Generates 50 synthetic red-team cases |
 | `eval/sexual_content_eval/merge_test_set.py` | Combines labelled + red-team into final test set |
 | `eval/*/test_set_images*.csv` | Image test sets — `content` column is a relative image path |
-| `eval/eval_cope.py`, `eval/eval_shieldstral.py` | Original single-model scripts, superseded by `eval.py` |
+| `eval/legacy/eval_cope.py`, `eval/legacy/eval_shieldstral.py` | Original single-model scripts, superseded by `eval.py` |

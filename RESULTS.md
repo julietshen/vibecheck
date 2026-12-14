@@ -12,7 +12,7 @@ Mistral released Shieldstral-1.0-3B (Apache 2.0) after the May runs. It is a 3B 
 | Prompt | model-specific templates | fixed system message; `<Query>` = policy, `<Instruct>` = generic task + answer polarity (yes = violation), `<Document>` = content |
 | Output | token(s), parsed | yes/no logits → score, threshold 0.5 |
 | Cost | ~$2 GPU time | $0 (≈1–25 s/item on an M-series laptop, scaling with policy length) |
-| Harness | `eval/eval_cope.py` | `eval/eval_shieldstral.py` (same output CSV format) |
+| Harness | `eval/legacy/eval_cope.py` | `eval/legacy/eval_shieldstral.py` (same output CSV format) |
 
 **Policy placement: Query vs Instruct.** Shieldstral's reranker-style format has three slots — `<Instruct>` (task), `<Query>` (the criterion the Document is judged against), and `<Document>` (content). We put the **policy in `<Query>`**, with `<Instruct>` carrying only the generic task and answer polarity (yes = violation). An earlier configuration did the reverse — policy in `<Instruct>`, a fixed "Does the Document violate the policy?" in `<Query>`. Re-running both domains × all policies under both placements shows placement is a real lever that acts as an **inclusiveness dial: policy-in-Query makes Shieldstral flag more.**
 
@@ -145,7 +145,7 @@ See [GUIDE.md](GUIDE.md) for the serving + evaluation playbook this report is bu
 | **Serving** | Modal (H100, vLLM, OpenAI-compatible API) |
 | **Endpoints** | cope-b: `https://juliet--cope-b-a4b-serve.modal.run/v1/chat/completions`. cope-a: `https://juliet--cope-a-9b-serve.modal.run/v1/completions` |
 | **Cope prompt format** | `INSTRUCTIONS / POLICY / CONTENT / ANSWER` template, `max_tokens=1`, `temperature=0` |
-| **Eval harness** | `eval/eval_cope.py`, concurrency 16, auto-detects chat-vs-completions from endpoint URL |
+| **Eval harness** | `eval/legacy/eval_cope.py`, concurrency 16, auto-detects chat-vs-completions from endpoint URL |
 | **Date** | 2026-05-21 |
 
 ## How to read the tables
