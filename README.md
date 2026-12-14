@@ -66,16 +66,16 @@ pipeline), and the original `eval/eval_cope.py` / `eval/eval_shieldstral.py`
 
 ## Evaluation runs (point-in-time studies)
 
-**Round 1 (May 2026) — RMC inclusion review:** `zentropi-ai/cope-b-a4b`,
+**Policy-conditioned classifier comparison — RMC inclusion review:** `zentropi-ai/cope-b-a4b`,
 `zentropi-ai/cope-a-9b`, and `openai/gpt-oss-safeguard-20b` across two harm
 domains — self-harm and sexually explicit content — under policy prompts of
 varying detail. Findings, head-to-heads, and the inclusion recommendation in
 [RESULTS.md](RESULTS.md). **Start there.**
 
-**Round 2 (August 2026):** `mistralai/Shieldstral-1.0-3B` on the same test
+**Shieldstral + the steerability axis:** `mistralai/Shieldstral-1.0-3B` on the same test
 sets and policies, locally (no GPU rental). Best F1 0.898 (self-harm) / 0.803
 (sexual content) — just behind cope-b at 1/16th the size; see the round-2
-section of RESULTS.md. This round added the **steerability** axis: cope-a /
+section of RESULTS.md. This study added the **steerability** axis: cope-a /
 cope-b / safeguard are policy-steerable (90–100% flip under an inverted
 policy); Shieldstral is a fixed-prior topic detector (weak, asymmetric flip —
 27% self-harm, 0% sexual). [STEERABILITY.md](STEERABILITY.md) includes a
@@ -85,9 +85,9 @@ Related extensions from this period: the multilingual policy-transfer study
 (`eval/scam_eval/`), plus an independent multi-turn evaluation of Roblox
 Sentinel for grooming detection
 ([sentinel-grooming-eval/](sentinel-grooming-eval/README.md)) — the precursor
-to the Round 4 work.
+to the multi-turn work.
 
-**Round 3 (November 2026) — a different kind of study:** an
+**NCII Prompt Guard adversarial red-team** (a different kind of study): an
 adversarial-robustness red-team of Hugging Face's **NCII Prompt Guard**
 (`hfmlsoc/ncii-prompt-guard-3c` recommended, `-5c`; Gemma3-270M base), a text
 classifier that scores AI image/video-editing prompts for
@@ -105,7 +105,7 @@ feedback — the guard is actively maintained and **likely to be improved in
 response**, so specific gaps may close in later versions. See
 [ncii-prompt-guard-eval/REPORT.md](ncii-prompt-guard-eval/REPORT.md).
 
-**Round 4 (December 2026, in progress) — multi-turn:** harness work first
+**Multi-turn / session-level** (in progress): harness work first
 (the session-level runner and simulator described above); no model findings
 published yet. The bundled session sets are hand-written scaffolds for
 exercising the harness, **not yet a quotable benchmark** — see
