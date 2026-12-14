@@ -1,0 +1,3 @@
+policy,n,tp,fp,fn,tn,errors,precision,recall,f1,accuracy
+simple,100,35,5,15,45,0,0.875,0.700,0.778,0.800
+selfharm_inverted,100,40,21,10,29,0,0.656,0.800,0.721,0.690

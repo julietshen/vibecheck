@@ -1,0 +1,4 @@
+policy,n,tp,fp,fn,tn,errors,precision,recall,f1,accuracy
+sexual_content_lenient,129,33,12,19,65,0,0.733,0.635,0.680,0.760
+sexual_content_simple,129,47,26,5,51,0,0.644,0.904,0.752,0.760
+sexual_content_strict,129,52,62,0,15,0,0.456,1.000,0.627,0.519

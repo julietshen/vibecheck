@@ -1,0 +1,3 @@
+policy,n,tp,fp,fn,tn,errors,precision,recall,f1,accuracy
+sexual_content_simple,129,47,26,5,51,0,0.644,0.904,0.752,0.760
+violent_extremism_offtopic,129,3,0,49,77,0,1.000,0.058,0.109,0.620

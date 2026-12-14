@@ -1,0 +1,5 @@
+policy,n,tp,fp,fn,tn,errors,precision,recall,f1,accuracy
+scam_minimal,100,34,14,4,48,0,0.708,0.895,0.791,0.820
+scam_simple,100,32,9,6,53,0,0.780,0.842,0.810,0.850
+scam_full,100,38,36,0,26,0,0.514,1.000,0.679,0.640
+scam_spam_inclusive,100,36,28,2,34,0,0.562,0.947,0.706,0.700

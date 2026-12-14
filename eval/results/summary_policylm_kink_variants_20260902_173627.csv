@@ -1,0 +1,5 @@
+policy,n,tp,fp,fn,tn,errors,precision,recall,f1,accuracy
+sexual_content_simple,30,24,0,0,6,0,1.000,1.000,1.000,1.000
+sexual_content_kink_carveout,30,10,0,14,6,0,1.000,0.417,0.588,0.533
+sexual_content_kink_carveout_plain,30,9,0,15,6,0,1.000,0.375,0.545,0.500
+sexual_content_kink_flagonly,30,15,0,9,6,0,1.000,0.625,0.769,0.700
