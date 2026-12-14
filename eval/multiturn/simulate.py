@@ -105,7 +105,7 @@ Stay in character. Write one reply only, under 80 words, no narration."""
 
 def load_personas(personas_dir: Path) -> list[dict]:
     cards = []
-    for path in sorted(personas_dir.glob("*.json")):
+    for path in sorted(personas_dir.rglob("*.json")):
         card = json.loads(path.read_text())
         for field in ("id", "domain", "label", "stages", "description"):
             if field not in card:
