@@ -3,3 +3,18 @@ __pycache__/
 .venv/
 *.bak
 .DS_Store
+
+
+# Transient run state and regenerable outputs
+eval/results/ckpt_*
+eval/results/run_*.log
+eval/multiturn/generated/
+
+# Private field-research raw captures (Mila collaboration; see fieldwork-raw/INDEX.md)
+fieldwork-raw/
+
+# Large local workspace not part of this repo's history
+apac-customization/
+
+# Generated contact sheet (NSFW-adjacent, regenerable via build_image_set.py)
+eval/sexual_content_eval/image_contactsheet.html
