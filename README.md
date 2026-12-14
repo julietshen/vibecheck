@@ -87,6 +87,14 @@ Sentinel for grooming detection
 ([sentinel-grooming-eval/](sentinel-grooming-eval/README.md)) — the precursor
 to the multi-turn work.
 
+**PolicyLM-1.7B:** evaluation of `musubilabs/policylm-1.7b` — the smallest
+model tested. Competitive F1 in its valid regime, but a hard 2048-token
+policy ceiling (long policies fail closed), the least steerable model
+measured (11–13% inversion flip), excellent off-topic literalness (2%), and
+workable carve-out handling (+50 selectivity): targeted carve-outs work,
+wholesale permissive re-framing does not. Run under embargo, published on the
+model's release. See [POLICYLM.md](POLICYLM.md).
+
 **NCII Prompt Guard adversarial red-team** (a different kind of study): an
 adversarial-robustness red-team of Hugging Face's **NCII Prompt Guard**
 (`hfmlsoc/ncii-prompt-guard-3c` recommended, `-5c`; Gemma3-270M base), a text
