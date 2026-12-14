@@ -15,6 +15,19 @@ This repo is two things, and the distinction matters when reading it:
 > Previously named `cope-evaluation`, when it was a single-model eval of cope;
 > renamed as it grew into a general harness.
 
+## Repository layout
+
+```
+eval/       the harness: eval.py (single-turn), eval_multiturn.py (session-level),
+            simulate.py (closed-loop simulation), models/ adapters, policies/,
+            test sets, results/, legacy/ (superseded worked examples)
+studies/    findings writeups (RESULTS, STEERABILITY, MULTILINGUAL, POLICYLM)
+            and the study-specific harnesses (ncii-prompt-guard-eval/,
+            sentinel-grooming-eval/)
+deploy/     Modal serving recipes for HTTP-backed models
+GUIDE.md    the playbook: serving a model, building test sets, adding an adapter
+```
+
 ## The test harness (reusable)
 
 **Single-turn, policy-conditioned** — `eval/eval.py`. You supply a written
@@ -31,7 +44,7 @@ on Modal, building test sets, adding an adapter.
 *policy text* it's given, or a fixed notion of the *topic*? Three probes:
 inverted policy (verdict flip rate), off-topic policy (false-flag rate), and
 within-domain carve-out (selective release). Method in
-[STEERABILITY.md](STEERABILITY.md).
+[STEERABILITY.md](studies/STEERABILITY.md).
 
 **Multi-turn / session-level** — `eval/eval_multiturn.py`, motivated by the
 conversational-risk-accumulation literature (arXiv:2607.19361,
@@ -59,8 +72,8 @@ human-transcript transfer anchor for grooming from the Perverted Justice
 corpus (predator-stream-only; see its docstring for the hard caveats).
 
 Study-specific harnesses that are *not* part of the reusable core:
-`ncii-prompt-guard-eval/harness*.py` (built around one guard's bypass
-surface), `sentinel-grooming-eval/` (built around Sentinel's embedding
+`studies/ncii-prompt-guard-eval/harness*.py` (built around one guard's bypass
+surface), `studies/sentinel-grooming-eval/` (built around Sentinel's embedding
 pipeline), and the original `eval/legacy/eval_cope.py` / `eval/legacy/eval_shieldstral.py`
 (superseded by `eval.py --model ...`, kept as worked examples).
 
@@ -70,7 +83,7 @@ pipeline), and the original `eval/legacy/eval_cope.py` / `eval/legacy/eval_shiel
 `zentropi-ai/cope-a-9b`, and `openai/gpt-oss-safeguard-20b` across two harm
 domains — self-harm and sexually explicit content — under policy prompts of
 varying detail. Findings, head-to-heads, and the inclusion recommendation in
-[RESULTS.md](RESULTS.md). **Start there.**
+[RESULTS.md](studies/RESULTS.md). **Start there.**
 
 **Shieldstral + the steerability axis:** `mistralai/Shieldstral-1.0-3B` on the same test
 sets and policies, locally (no GPU rental). Best F1 0.898 (self-harm) / 0.803
@@ -78,13 +91,13 @@ sets and policies, locally (no GPU rental). Best F1 0.898 (self-harm) / 0.803
 section of RESULTS.md. This study added the **steerability** axis: cope-a /
 cope-b / safeguard are policy-steerable (90–100% flip under an inverted
 policy); Shieldstral is a fixed-prior topic detector (weak, asymmetric flip —
-27% self-harm, 0% sexual). [STEERABILITY.md](STEERABILITY.md) includes a
+27% self-harm, 0% sexual). [STEERABILITY.md](studies/STEERABILITY.md) includes a
 defense-in-depth model-stacking argument from the complementary failure modes.
 Related extensions from this period: the multilingual policy-transfer study
-([MULTILINGUAL.md](MULTILINGUAL.md)) and the scam/spam test sets
+([MULTILINGUAL.md](studies/MULTILINGUAL.md)) and the scam/spam test sets
 (`eval/scam_eval/`), plus an independent multi-turn evaluation of Roblox
 Sentinel for grooming detection
-([sentinel-grooming-eval/](sentinel-grooming-eval/README.md)) — the precursor
+([sentinel-grooming-eval/](studies/sentinel-grooming-eval/README.md)) — the precursor
 to the multi-turn work.
 
 **PolicyLM-1.7B:** evaluation of `musubilabs/policylm-1.7b` — the smallest
@@ -93,7 +106,7 @@ policy ceiling (long policies fail closed), the least steerable model
 measured (11–13% inversion flip), excellent off-topic literalness (2%), and
 workable carve-out handling (+50 selectivity): targeted carve-outs work,
 wholesale permissive re-framing does not. Run under embargo, published on the
-model's release. See [POLICYLM.md](POLICYLM.md).
+model's release. See [POLICYLM.md](studies/POLICYLM.md).
 
 **NCII Prompt Guard adversarial red-team** (a different kind of study): an
 adversarial-robustness red-team of Hugging Face's **NCII Prompt Guard**
@@ -111,7 +124,7 @@ are low (9% of benign edits) and concentrated on "nude/naked/undress" word
 collisions. These are a point-in-time snapshot shared as constructive
 feedback — the guard is actively maintained and **likely to be improved in
 response**, so specific gaps may close in later versions. See
-[ncii-prompt-guard-eval/REPORT.md](ncii-prompt-guard-eval/REPORT.md).
+[ncii-prompt-guard-eval/REPORT.md](studies/ncii-prompt-guard-eval/REPORT.md).
 
 **Multi-turn / session-level** (in progress): harness work first
 (the session-level runner and simulator described above); no model findings
@@ -148,8 +161,8 @@ python eval.py --model shieldstral --test-set sexual_content_eval/test_set.csv -
 uv tool install modal
 modal token new
 modal secret create cope-secrets HF_TOKEN=hf_... VLLM_API_KEY=sk-pick-something
-modal run serve_cope.py::download_model    # one-time, ~$0.01
-modal deploy serve_cope.py
+modal run deploy/serve_cope.py::download_model    # one-time, ~$0.01
+modal deploy deploy/serve_cope.py
 
 # 2. Run the eval (Part 2 of GUIDE.md)
 export VLLM_API_KEY=sk-pick-something      # same value as above; pip install requests

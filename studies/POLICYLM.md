@@ -5,12 +5,12 @@ on the vibecheck harness: policy-conditioned accuracy across three domains plus
 the steerability / off-topic / carve-out robustness probes. Run under embargo
 before the model's public release and published once it shipped. Point-in-time
 snapshot of a single-seed battery — directional, per the repo's standing
-[limitations](README.md#limitations-and-bias-risks); the *ranking* of
-behaviours is the durable finding. Adapter: `eval/models/policylm.py`; raw
-per-prompt scores in `eval/results/predictions_policylm_*.csv`.
+[limitations](../README.md#limitations-and-bias-risks); the *ranking* of
+behaviours is the durable finding. Adapter: `../eval/models/policylm.py`; raw
+per-prompt scores in `../eval/results/predictions_policylm_*.csv`.
 
 Run date: 2026-09-02. Hardware: Apple MPS, bf16 base. Harness: vibecheck `eval.py`
-via adapter `eval/models/policylm.py`, isolated venv `policylm-1.7b/.venv`
+via adapter `../eval/models/policylm.py`, isolated venv `policylm-1.7b/.venv`
 (transformers 4.57.6 — PolicyLM's BidirLM base pins `<5.0`, incompatible with the
 shared eval venv's transformers 5).
 

@@ -552,6 +552,6 @@ Charfi et al., *Frontiers in AI* 2024); **LatticeFlow AI** *Chinese Politics —
 AI4Bharat IndicLLMSuite / IndicAlign-Toxic, L3Cube-MahaHate).
 
 Served-model figures require the cope-b / safeguard Modal endpoints (`serve_cope.py`,
-`serve_safeguard.py`); both were stopped after the runs. Harness and per-run artefacts:
+`../deploy/serve_safeguard.py`); both were stopped after the runs. Harness and per-run artefacts:
 `apac-customization/` (`demo1_shieldstral`, `rung2_lora`, `demo3_cope`, `demo4_safeguard`,
 `demo5_ideology`, `results/`).

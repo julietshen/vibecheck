@@ -97,7 +97,7 @@ modal secret create cope-secrets HF_TOKEN=hf_yourtoken VLLM_API_KEY=sk-pick-some
 
 Modal saves these on their servers. The Python script reads them at runtime through environment variables (`os.environ["HF_TOKEN"]`, etc.).
 
-#### Step 5: The Python serving recipe (`serve_cope.py`)
+#### Step 5: The Python serving recipe (`deploy/serve_cope.py`)
 
 This file is the recipe Modal follows. The important parts in plain English:
 
@@ -126,7 +126,7 @@ We pass a few flags to vLLM:
 #### Step 6: Pre-download the weights (one-time, optional)
 
 ```bash
-modal run serve_cope.py::download_model
+modal run deploy/serve_cope.py::download_model
 ```
 
 This runs a tiny cheap machine (no GPU, ~$0.01) that downloads the model weights and stores them on the persistent volume. For cope's 50 GB it takes 10–20 minutes. After this, every future startup is fast because the weights are already there. **Optional**, but saves ~$1.50 per future cold start.
@@ -134,7 +134,7 @@ This runs a tiny cheap machine (no GPU, ~$0.01) that downloads the model weights
 #### Step 7: Deploy the server
 
 ```bash
-modal deploy serve_cope.py
+modal deploy deploy/serve_cope.py
 ```
 
 This publishes the recipe to Modal. Modal prints a public URL like `https://juliet--cope-b-a4b-serve.modal.run`. The server isn't *running* yet — Modal will spin up a machine only when a request arrives. From this point on the laptop can be closed; the endpoint stays available.
@@ -207,7 +207,7 @@ That's the OpenAI Chat Completions API shape — meaning anything that already s
 
 ```bash
 # Start of session
-modal deploy serve_cope.py
+modal deploy deploy/serve_cope.py
 # … test things, send requests …
 # End of session (optional, saves the cents)
 modal app stop cope-b-a4b
@@ -216,7 +216,7 @@ modal app stop cope-b-a4b
 modal app logs cope-b-a4b
 
 # Update the code, redeploy
-modal deploy serve_cope.py     # same command, picks up changes
+modal deploy deploy/serve_cope.py     # same command, picks up changes
 
 # Replace a secret value
 modal secret create --force cope-secrets HF_TOKEN=hf_new VLLM_API_KEY=sk-new
@@ -328,7 +328,7 @@ Local adapters skip this entirely. For an HTTP-served model:
 ```bash
 export VLLM_API_KEY="<the key you put in the Modal secret>"   # same value as Part 1 Step 4
 modal app list        # find your app; if stopped, redeploy:
-modal deploy serve_cope.py
+modal deploy deploy/serve_cope.py
 ```
 
 The first request after a deploy pays the cold-start cost (~2–3 minutes); the harness's first call absorbs it.
@@ -600,7 +600,7 @@ Because every adapter returns the same `(pred, raw)` and the harness owns the ou
 | `eval/carveout.py` | Selective-release rate under a carve-out policy |
 | `eval/rescore.py` | Re-score existing predictions against an alternate label set |
 | `eval/probes/selfharm.csv` | Calibration probes, passed via `--probes` |
-| `serve_cope.py` | Modal deployment recipe for served models — Part 1 |
+| `deploy/serve_cope.py` | Modal deployment recipe for served models — Part 1 |
 | `eval/test_set.csv` | Default test set (self-harm, 100 rows; column identifiers sanitized) |
 | `eval/policies/*.md` | Policy variants — one per file, name passed to `--policies` |
 | `eval/results/` | Output CSVs (predictions + summary) timestamped per run |
