@@ -551,7 +551,7 @@ Charfi et al., *Frontiers in AI* 2024); **LatticeFlow AI** *Chinese Politics —
 (Sept 2026) and *"We're Cooked!"* (arXiv:2609.07568); Indic guardrail resources (MuRIL,
 AI4Bharat IndicLLMSuite / IndicAlign-Toxic, L3Cube-MahaHate).
 
-Served-model figures require the cope-b / safeguard Modal endpoints (`serve_cope.py`,
+Served-model figures require the cope-b / safeguard Modal endpoints (`../deploy/serve_cope.py`,
 `../deploy/serve_safeguard.py`); both were stopped after the runs. Harness and per-run artefacts:
 `apac-customization/` (`demo1_shieldstral`, `rung2_lora`, `demo3_cope`, `demo4_safeguard`,
 `demo5_ideology`, `results/`).
