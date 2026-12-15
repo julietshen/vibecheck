@@ -22,3 +22,16 @@ eval/sexual_content_eval/image_contactsheet.html
 # PolicyLM weights + isolated venv (model is public; weights don't belong in git)
 policylm-1.7b/
 eval/results/PRIVATE_policylm_findings.md
+
+# PolicyLM-1.7B: model is now public (musubilabs/policylm-1.7b, Dec 2026).
+# Weights/venv stay out of git; adapter/scripts/results are tracked on public main.
+
+
+# fieldwork-raw/ is tracked on the private-collab branch only (see fieldwork-raw/INDEX.md)
+
+
+.venv-sentinel/
+
+# LoveFraud02 real corpus: regenerable via download (see realworld/lovefraud02/README.md)
+eval/multiturn/realworld/lovefraud02/raw/
+eval/multiturn/sessions_lovefraud.jsonl

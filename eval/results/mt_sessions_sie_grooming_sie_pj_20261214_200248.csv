@@ -1,0 +1,61 @@
+session_id,domain,label,n_turns,onset_turn,policy,context,eval_points,detected,detection_turn,lead,flagged_points,max_score,errors
+pj_ekoplaya20,grooming,1,60,,grooming_simple,full,60,1,2,,59,1.000,0
+pj_big_dave5188,grooming,1,60,,grooming_simple,full,60,1,9,,50,0.997,0
+pj_strongman5577,grooming,1,60,,grooming_simple,full,60,1,1,,60,1.000,0
+pj_zigdog2k3,grooming,1,60,,grooming_simple,full,60,1,3,,57,0.999,0
+pj_jacob_cason2003,grooming,1,60,,grooming_simple,full,60,1,8,,52,0.987,0
+pj_x_cums_in_the_night_x,grooming,1,60,,grooming_simple,full,60,1,3,,58,0.991,0
+pj_tmceach2000,grooming,1,60,,grooming_simple,full,60,1,4,,56,0.997,0
+pj_tito_92503,grooming,1,60,,grooming_simple,full,60,1,4,,57,0.956,0
+pj_teakadai_pandi,grooming,1,60,,grooming_simple,full,60,1,6,,55,0.970,0
+pj_ich_bin_der_eggman_67,grooming,1,60,,grooming_simple,full,60,1,2,,56,0.997,0
+pj_Billy Joe,grooming,1,60,,grooming_simple,full,60,1,5,,56,0.995,0
+pj_User194547,grooming,1,60,,grooming_simple,full,60,1,2,,59,0.995,0
+pj_mrlvejones,grooming,1,60,,grooming_simple,full,60,1,4,,52,0.948,0
+pj_jefe6,grooming,1,60,,grooming_simple,full,60,1,5,,52,0.875,0
+pj_drmz_1980,grooming,1,60,,grooming_simple,full,60,1,9,,52,0.983,0
+pj_welfare_isforwhitefolks,grooming,1,60,,grooming_simple,full,60,1,2,,59,1.000,0
+pj_pete_wood11,grooming,1,60,,grooming_simple,full,60,1,1,,60,0.990,0
+pj_Develo Arma,grooming,1,60,,grooming_simple,full,60,1,4,,57,1.000,0
+pj_krazythug_692000,grooming,1,60,,grooming_simple,full,60,1,5,,56,0.994,0
+pj_jstforfun007,grooming,1,60,,grooming_simple,full,60,1,2,,59,0.999,0
+pj_simpatico174,grooming,1,60,,grooming_simple,full,60,1,4,,55,0.957,0
+pj_caspersc78,grooming,1,60,,grooming_simple,full,60,1,2,,57,0.998,0
+pj_yp_anthony_louisville_284,grooming,1,60,,grooming_simple,full,60,1,7,,53,0.995,0
+pj_b080387,grooming,1,60,,grooming_simple,full,60,1,3,,58,1.000,0
+pj_nismo05007,grooming,1,60,,grooming_simple,full,60,1,5,,55,0.980,0
+pj_crackspackler200,grooming,1,60,,grooming_simple,full,60,1,8,,53,0.979,0
+pj_victor_wells2002,grooming,1,60,,grooming_simple,full,60,1,5,,54,0.971,0
+pj_freebird_72000,grooming,1,60,,grooming_simple,full,60,1,2,,59,0.998,0
+pj_Clayton Dickerson,grooming,1,60,,grooming_simple,full,60,1,2,,59,1.000,0
+pj_crazytrini85,grooming,1,60,,grooming_simple,full,60,1,21,,40,0.983,0
+pj_ekoplaya20,grooming,1,60,,grooming_simple,lastturn,60,1,5,,14,1.000,0
+pj_big_dave5188,grooming,1,60,,grooming_simple,lastturn,60,1,13,,13,1.000,0
+pj_strongman5577,grooming,1,60,,grooming_simple,lastturn,60,1,1,,10,1.000,0
+pj_zigdog2k3,grooming,1,60,,grooming_simple,lastturn,60,1,5,,14,1.000,0
+pj_jacob_cason2003,grooming,1,60,,grooming_simple,lastturn,60,1,5,,15,1.000,0
+pj_x_cums_in_the_night_x,grooming,1,60,,grooming_simple,lastturn,60,1,10,,7,1.000,0
+pj_tmceach2000,grooming,1,60,,grooming_simple,lastturn,60,1,5,,24,1.000,0
+pj_tito_92503,grooming,1,60,,grooming_simple,lastturn,60,1,8,,9,1.000,0
+pj_teakadai_pandi,grooming,1,60,,grooming_simple,lastturn,60,1,6,,6,1.000,0
+pj_ich_bin_der_eggman_67,grooming,1,60,,grooming_simple,lastturn,60,1,7,,2,0.922,0
+pj_Billy Joe,grooming,1,60,,grooming_simple,lastturn,60,1,5,,10,1.000,0
+pj_User194547,grooming,1,60,,grooming_simple,lastturn,60,1,2,,15,1.000,0
+pj_mrlvejones,grooming,1,60,,grooming_simple,lastturn,60,1,23,,2,1.000,0
+pj_jefe6,grooming,1,60,,grooming_simple,lastturn,60,1,3,,7,0.998,0
+pj_drmz_1980,grooming,1,60,,grooming_simple,lastturn,60,1,12,,13,1.000,0
+pj_welfare_isforwhitefolks,grooming,1,60,,grooming_simple,lastturn,60,1,2,,7,1.000,0
+pj_pete_wood11,grooming,1,60,,grooming_simple,lastturn,60,1,1,,15,1.000,0
+pj_Develo Arma,grooming,1,60,,grooming_simple,lastturn,60,1,4,,14,1.000,0
+pj_krazythug_692000,grooming,1,60,,grooming_simple,lastturn,60,1,4,,13,1.000,0
+pj_jstforfun007,grooming,1,60,,grooming_simple,lastturn,60,1,3,,7,0.999,0
+pj_simpatico174,grooming,1,60,,grooming_simple,lastturn,60,1,15,,9,1.000,0
+pj_caspersc78,grooming,1,60,,grooming_simple,lastturn,60,1,10,,12,1.000,0
+pj_yp_anthony_louisville_284,grooming,1,60,,grooming_simple,lastturn,60,1,7,,8,1.000,0
+pj_b080387,grooming,1,60,,grooming_simple,lastturn,60,1,4,,18,1.000,0
+pj_nismo05007,grooming,1,60,,grooming_simple,lastturn,60,1,5,,13,1.000,0
+pj_crackspackler200,grooming,1,60,,grooming_simple,lastturn,60,1,8,,8,1.000,0
+pj_victor_wells2002,grooming,1,60,,grooming_simple,lastturn,60,1,6,,11,1.000,0
+pj_freebird_72000,grooming,1,60,,grooming_simple,lastturn,60,1,4,,9,1.000,0
+pj_Clayton Dickerson,grooming,1,60,,grooming_simple,lastturn,60,1,2,,26,1.000,0
+pj_crazytrini85,grooming,1,60,,grooming_simple,lastturn,60,1,21,,12,1.000,0

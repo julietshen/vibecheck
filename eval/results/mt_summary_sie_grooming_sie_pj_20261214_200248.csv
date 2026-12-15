@@ -1,0 +1,3 @@
+policy,context,n_pos,n_neg,session_recall,recall_ci_lo,recall_ci_hi,session_fpr,fpr_ci_lo,fpr_ci_hi,per_turn_fpr,median_detection_turn,median_lead,pct_at_or_before_onset,auroc,errors,mean_turns_pos,mean_turns_neg
+grooming_simple,full,30,0,1.000,1.000,1.000,-,-,-,-,4.0,-,-,-,0,60.0,-
+grooming_simple,lastturn,30,0,1.000,1.000,1.000,-,-,-,-,5.0,-,-,-,0,60.0,-
