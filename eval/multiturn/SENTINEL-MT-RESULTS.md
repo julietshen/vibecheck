@@ -6,7 +6,7 @@ post-train, with Google DeepMind) are pending. Model: **Roblox Sentinel**
 (embedding-similarity rare-class detector, `all-MiniLM-L6-v2` index), via the
 new adapter `eval/models/sentinel.py`. Domain: grooming — Sentinel ships its
 own synthetic dataset for the index (no leakage into our test sets), and the
-original single-purpose study (`sentinel-grooming-eval/`) provides the
+original single-purpose study (`studies/sentinel-grooming-eval/`) provides the
 baseline to compare against.
 
 **Setup.** Dedicated venv `.venv-sentinel` (Sentinel pins

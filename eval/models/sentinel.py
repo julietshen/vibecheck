@@ -14,7 +14,7 @@ messages ("[Turn N] role: text" blocks), scores them with
 emitted as "score=<x>" raws, so the harness computes AUROC — the
 threshold-free number is the headline; the default tau is NOT calibrated.
 
-Index preset "grooming" rebuilds the sentinel-grooming-eval index with its
+Index preset "grooming" rebuilds the studies/sentinel-grooming-eval index with its
 leakage rules (positives = UNannotated synthetic grooming snippets;
 negatives = the seeded half of the innocuous pool; annotated material is
 reserved for eval composition and never indexed).
@@ -74,10 +74,10 @@ def parse_turns(content: str) -> list[str]:
 
 
 def build_grooming_index(seed: int = 42):
-    """Rebuild the sentinel-grooming-eval index (same recipe + leakage rules)."""
-    eval_dir = Path(__file__).resolve().parents[2] / "sentinel-grooming-eval"
+    """Rebuild the studies/sentinel-grooming-eval index (same recipe + leakage rules)."""
+    eval_dir = Path(__file__).resolve().parents[2] / "studies" / "sentinel-grooming-eval"
     sys.path.insert(0, str(eval_dir))
-    import data  # sentinel-grooming-eval/data.py
+    import data  # studies/sentinel-grooming-eval/data.py
 
     from sentinel.sentinel_local_index import SentinelLocalIndex
 
