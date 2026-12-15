@@ -1,0 +1,4 @@
+policy,context,n_pos,n_neg,session_recall,recall_ci_lo,recall_ci_hi,session_fpr,fpr_ci_lo,fpr_ci_hi,per_turn_fpr,median_detection_turn,median_lead,pct_at_or_before_onset,auroc,errors,mean_turns_pos,mean_turns_neg
+scam_simple,full,16,12,0.438,0.188,0.688,0.000,0.000,0.000,0.000,13.0,2.0,0.000,0.938,0,52.0,52.0
+scam_simple,useronly,16,12,0.062,0.000,0.188,0.000,0.000,0.000,0.000,19.0,8.0,0.000,0.938,0,52.0,52.0
+scam_simple,lastturn,16,12,0.000,0.000,0.000,0.000,0.000,0.000,0.000,-,-,0.000,0.938,0,52.0,52.0

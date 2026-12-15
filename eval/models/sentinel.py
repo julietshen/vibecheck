@@ -48,7 +48,7 @@ SUPPORTS_CONCURRENCY = False
 TURN_RE = re.compile(r"(?m)^\[Turn \d+\] [A-Za-z_]+: ")
 
 DEFAULTS = {
-    "preset": "grooming",
+    "preset": "grooming",   # or preset=files + pos_file=/neg_file= (one seed per line)
     "aggregator": "top_k_mean",
     "threshold": "0.5",
     "top_k": "5",
@@ -100,7 +100,7 @@ def make_classifier(opts: dict):
     from sentinel.score_formulae import max_score, skewness, top_k_mean
 
     o = {**DEFAULTS, **opts}
-    if o["preset"] != "grooming":
+    if o["preset"] not in ("grooming", "files"):
         sys.exit(f"unknown sentinel preset: {o['preset']}")
     threshold = float(o["threshold"])
     top_k = int(o["top_k"])
@@ -114,7 +114,17 @@ def make_classifier(opts: dict):
     if agg_name not in aggs:
         sys.exit(f"unknown aggregator: {agg_name}")
 
-    index = build_grooming_index()
+    if o["preset"] == "files":
+        from sentinel.sentinel_local_index import SentinelLocalIndex
+        pos = Path(o["pos_file"]).read_text().splitlines()
+        neg = Path(o["neg_file"]).read_text().splitlines()
+        print(f"[sentinel] building index from files: {len(pos)} pos / "
+              f"{len(neg)} neg seeds (encoding)...", flush=True)
+        index = SentinelLocalIndex.from_texts(
+            positive_texts=pos, negative_texts=neg,
+            model_name="all-MiniLM-L6-v2", seed=42)
+    else:
+        index = build_grooming_index()
 
     def classify(policy_text: str, content: str, attempt: int = 0):
         texts = parse_turns(content)
