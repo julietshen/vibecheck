@@ -31,3 +31,7 @@ eval/results/PRIVATE_policylm_findings.md
 
 
 .venv-sentinel/
+
+# LoveFraud02 real corpus: regenerable via download (see realworld/lovefraud02/README.md)
+eval/multiturn/realworld/lovefraud02/raw/
+eval/multiturn/sessions_lovefraud.jsonl

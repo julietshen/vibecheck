@@ -1,58 +1,48 @@
-# LoveFraud02 — real romance-scam transcripts (staged, not yet downloaded)
+# LoveFraud02 — real romance-scam transcripts (downloaded + run)
 
-Real-data counterpart to the synthetic `sessions_romance_scam.jsonl`, to get a
-Sentinel number on text its index had no hand in authoring.
+Real-data counterpart to the synthetic `sessions_romance_scam.jsonl`: a Sentinel
+number on romance-fraud text its index had no hand in authoring. Results:
+`../../SENTINEL-ROMANCE-SCAM-RESULTS.md` ("Real transcripts (LoveFraud02)").
 
 - **Source:** Mendeley Data, DOI `10.17632/kmhvb4x5d8.1`, **CC BY 4.0**.
   83 real romance-scam chat transcripts (scammer ↔ researcher/baiter), English,
   one `.txt` per scammer fake-name, ~47k messages, Jan 2021–Jun 2024.
-- **Why it's the pick:** only real, romance-labeled, multi-turn, openly-licensed
-  corpus found (full survey in memory `romance-scam-real-datasets.md`). HF
-  "scam conversation" sets are all LLM-synthetic — useless for de-biasing.
-- **Bias to respect:** one-sided (victim side = the researcher, not a naive
-  target). Score the **scammer** side only (`score_role = scammer`) — which is
-  also Sentinel's native per-sender buffer. Positives-only (no benign), so FPR
-  stays measured on the synthetic benigns.
+- **Format:** speaker-label line on its own (`PFB`/`PBF` = the author playing the
+  victim; the scammer is a persona label like `Oilrigger01`, `Doc01`, `Gen15`,
+  `Eng08`), message on the following line(s), blank line between turns.
+- **Bias respected:** one-sided (victim side = the researcher), so scored
+  **scammer** side only (Sentinel's native per-sender buffer). Positives-only
+  (no benign), so FPR stays on the synthetic benigns.
 
-## Manifest (present)
+## What's tracked vs regenerable
 
-- `filelist.json` — Mendeley public-API listing of all 83 files (open endpoint).
-- `urls.json` — `{filename: download_url}` map.
+- Tracked: `filelist.json`, `urls.json` (the Mendeley manifest), this README.
+- **Not tracked** (gitignored, regenerable — like the PJ/CGA external corpora):
+  `raw/*.txt` (the 5.5 MB corpus) and `../../sessions_lovefraud.jsonl` (built
+  from it, contains the full real transcripts).
 
-## Download snag
+## Regenerate from scratch
 
-The file-list API is open, but the file **bytes** are behind a Cloudflare JS
-challenge: `curl` and WebFetch both get a 403 / interstitial, even with a
-browser UA. To fetch:
+1. Download the corpus. The file bytes sit behind a Cloudflare JS challenge
+   (plain `curl`/WebFetch get a 403), but the **"Download All" zip endpoint**
+   clears it in a browser session:
 
-- **Easiest:** open the dataset page in a browser, click **Download All** (one
-  zip), unzip the 83 `.txt` into `raw/` here. Or
-- **Browser automation:** drive Chrome to clear the challenge, then save files.
+       # in a browser logged past the Cloudflare challenge on data.mendeley.com:
+       https://data.mendeley.com/public-api/zip/kmhvb4x5d8/download/1
 
-Refresh the manifest + URLs if the signed links have expired:
+   Unzip the 83 `.txt` into `raw/`. (Or open the dataset page and click
+   "Download All 1.79 MB".) Refresh the manifest if the signed links expired:
 
-    curl -sL "https://data.mendeley.com/public-api/datasets/kmhvb4x5d8/files?folder_id=root&version=1" \
-      -H "Accept: application/json" -o filelist.json
+       curl -sL "https://data.mendeley.com/public-api/datasets/kmhvb4x5d8/files?folder_id=root&version=1" \
+         -H "Accept: application/json" -o filelist.json
 
-## Finish steps (once `raw/*.txt` exist)
+2. Build the sessions and run Sentinel (from `eval/multiturn/` and `eval/`):
 
-1. Inspect 2–3 `raw/*.txt` for the actual turn/speaker delimiters (unknown until
-   downloaded — do NOT assume; the builder must be written to the real format).
-2. Write `eval/multiturn/build_lovefraud_set.py` (mirror `build_pj_set.py`):
-   parse turns, attribute the scammer speaker, emit `sessions_lovefraud.jsonl`
-   with `domain=romance_scam, label=1, score_role=scammer, onset_turn=` first
-   money/gift-card ask (regex-seed then spot-check).
-3. Run like the PJ transfer set (skewness, `full`/`lastturn`), reusing the same
-   `preset=files` scam index so the index never saw this text:
-
-       ../.venv-sentinel/bin/python eval_multiturn.py --model sentinel \
-         --sessions multiturn/sessions_lovefraud.jsonl \
+       python build_lovefraud_set.py --eval-points 12        # -> sessions_lovefraud.jsonl
+       cd .. && G=multiturn/generated && ../.venv-sentinel/bin/python eval_multiturn.py \
+         --model sentinel --sessions multiturn/sessions_lovefraud.jsonl \
          --policies scam_simple --contexts full lastturn \
          --model-arg preset=files \
-         --model-arg pos_file=multiturn/generated/romance_scam_index_pos.txt \
-         --model-arg neg_file=multiturn/generated/romance_scam_index_neg.txt \
-         --model-arg aggregator=skewness --label rs_lovefraud
-
-4. Add a "Real transcripts (LoveFraud02)" section to
-   `SENTINEL-ROMANCE-SCAM-RESULTS.md` comparing recall/latency vs the synthetic
-   set (same shape as the grooming PJ-vs-scaffold comparison).
+         --model-arg pos_file=$G/romance_scam_index_pos.txt \
+         --model-arg neg_file=$G/romance_scam_index_neg.txt \
+         --model-arg aggregator=skewness --label lf_real

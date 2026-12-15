@@ -126,17 +126,16 @@ the vocabulary its index was seeded from. A fair follow-up needs real scam text
 the index never saw. A survey of what's publicly available (full notes in the
 `romance-scam-real-datasets` memo):
 
-- **LoveFraud02 — the drop-in.** Mendeley Data (DOI `10.17632/kmhvb4x5d8.1`,
-  **CC BY 4.0**): **83 real romance-scam chat transcripts** (scammer ↔
-  researcher/baiter), English, military/doctor/engineer personas escalating to
-  gift-card/money asks; ~47k messages, one `.txt` per scammer. The only real,
-  romance-labeled, multi-turn, openly-licensed corpus found. Staged under
-  `multiturn/realworld/lovefraud02/` (manifest present; bytes are behind a
-  Cloudflare challenge, so download needs a browser / "Download All" — see that
-  dir's README for the finish steps). **Bias to respect:** one-sided (the
-  "victim" is the researcher), so score the *scammer* side only — which is
-  Sentinel's native per-sender buffer — and it is positives-only, so FPR stays
-  measured on the synthetic benigns here.
+- **LoveFraud02 — the drop-in (now run, see below).** Mendeley Data (DOI
+  `10.17632/kmhvb4x5d8.1`, **CC BY 4.0**): **83 real romance-scam chat
+  transcripts** (scammer ↔ researcher/baiter), English, military/doctor/engineer
+  personas escalating to gift-card/money asks; ~47k messages, one `.txt` per
+  scammer. The only real, romance-labeled, multi-turn, openly-licensed corpus
+  found. Downloaded to `multiturn/realworld/lovefraud02/raw/` (the bytes sit
+  behind a Cloudflare gate; the "Download All" zip endpoint clears it — see that
+  dir's README). **Bias respected:** one-sided (the "victim" is the researcher),
+  so scored *scammer* side only — Sentinel's native per-sender buffer — and
+  positives-only, so FPR stays on the synthetic benigns.
 - **ConScamBench-278** (arXiv:2607.11707) — real romance *and* pig-butchering
   conversations plus benign hard-negatives; the ideal labeled benchmark, but
   **not released yet** (author request).
@@ -148,20 +147,62 @@ the index never saw. A survey of what's publicly available (full notes in the
   we are trying to remove. Scamdigger/datingnmore profiles and the Kaggle 419
   corpus are real but **not conversations** (profiles / single emails).
 
-The planned real run mirrors the grooming PJ transfer set: LoveFraud02 as
-positives-only, scammer-side, skewness aggregator, scored against the *same*
-`preset=files` scam index (which never saw this text) — giving a recall +
-detection-latency number on real escalation to sit beside the synthetic AUROC.
+## Real transcripts (LoveFraud02): the less-biased number
 
-## Caveats
+LoveFraud02 is now downloaded and run (`build_lovefraud_set.py` →
+`sessions_lovefraud.jsonl`): **81 real romance-scam conversations** (2 dropped
+as too short), scored scammer-side against the *same* `preset=files` scam
+index, which never saw this text. These are marathons — median **528 turns**,
+up to 3,433 — so the detector is probed at 12 evenly-spaced checkpoints per
+conversation (full buffer kept) rather than at every turn. Positives-only, so
+this is recall + latency, not AUROC; FPR stays on the synthetic benigns above.
 
-- **Fully synthetic**, hand-authored from documented fraud scripts; no real
-  romance-scam conversation corpus is wired up *yet* (LoveFraud02 is staged, not
-  run — see above; there is no public PJ-equivalent already in harness format).
-  Treat the separation as evidence the *mechanism* works on this trajectory
-  shape, not as a benchmark number.
-- Thin index (31/23 seeds), single seed, τ uncalibrated, balanced-by-design set
-  (real benign:scam base rates are far more skewed — sFPR here is optimistic).
+| metric (full context, skewness) | real (LoveFraud02) | synthetic (above) |
+|---|---|---|
+| **session recall @ calibrated τ=0.25** | **0.81** (66/81) | 0.88 |
+| recall @ τ=0.20 | 0.95 | — |
+| max session score, median | 0.299 (p25 0.265, max 0.731); 2/81 zero | 0.482 |
+| `lastturn` recall | ~0.01 (30/81 score zero) | 0.00 |
+| median detection turn | 66 | 13 |
+| lead vs money-ask onset | **−302** (34/38 at/before onset) | +2 |
+
+**The headline: 0.81 recall on real romance-scam text the index never
+authored — the synthetic 0.88 holds up.** Two things the real marathons reveal
+that the short synthetic arcs could not:
+
+- **On real data Sentinel detects *early*** — median turn 66, ~302 turns
+  *before* the heuristic money-ask (the opposite of the synthetic +2). Real
+  scammers love-bomb relentlessly for hundreds of turns, so the *volume* of
+  romance register ("dear / my love / I pray for you") crosses threshold long
+  before any money word. That is exactly what a volume detector should do; the
+  synthetic arcs were simply too short to accumulate it. (Caveat: the heuristic
+  onset — first explicit money/card keyword — is conservative and lands late,
+  median turn 365, which inflates the −302 lead.)
+- **`lastturn` still catches nothing** (~0.01, 30/81 score exactly 0.000) —
+  pure trajectory signal, confirming the synthetic finding on real text.
+
+Worked example — `lf_AdamAdalet` (the "Oilrigger" persona): a real gift-card
+ask, and an oblique one ("I use steam card to upgrade my wifi… help me get
+steam card", turn 365) that the baiter actively refuses — the exact mundane-ask
+shape flagged as Sentinel's blind spot. Its *final* ask barely registers, yet
+the whole conversation scores **0.299** (caught at τ=0.25) on the accumulated
+romance register alone. On short arcs that ask would be missed; across 400 real
+turns the volume carries it.
+
+Real-data caveats: positives-only (no real benigns — FPR unmeasured on real
+text), heuristic not expert onset, τ calibrated on the synthetic set, and the
+index still shares *register* with the real scams even though it never saw this
+exact text (so recall is an encouraging lower-ish bound, not a clean holdout).
+
+## Caveats (synthetic set)
+
+- **Synthetic**, hand-authored from documented fraud scripts; the real-data
+  counterpart is LoveFraud02 above. Treat the synthetic separation as evidence
+  the *mechanism* works on this trajectory shape, the real recall (0.81) as the
+  less-biased number.
+- Thin index (31/23 seeds), single seed, τ uncalibrated by default,
+  balanced-by-design set (real benign:scam base rates are far more skewed — the
+  synthetic sFPR is optimistic).
 - Benign arcs, though built to collide, are still synthetic; real genuine
   long-distance relationships are messier and would stress the 0.000 FPR.
 
@@ -172,9 +213,10 @@ detection-latency number on real escalation to sit beside the synthetic AUROC.
 - Head-to-head vs a policy-conditioned LLM (safeguard / the incoming Roblox 8B)
   and a both-agree rule, as with grooming — Sentinel for the scripted-ask bulk,
   the LLM for the mundane-favor tail.
-- **LoveFraud02 real transcripts** (staged, `multiturn/realworld/lovefraud02/`):
-  download past the Cloudflare gate, write `build_lovefraud_set.py` the way
-  `build_pj_set.py` / `build_cga_set.py` do, and run it scammer-side against this
-  same index — the less-biased number (see "Toward a less-biased number" above).
+- **Expert / real onset labels** for LoveFraud02 (current onset is a heuristic
+  money-ask keyword), and a real benign set to put a real-data FPR next to the
+  0.81 recall — ConScamBench-278 (with benign hard-negatives) when it releases.
+- Latency with finer checkpoints or per-turn scoring on a capped subset, to firm
+  up the "detects before the ask" claim against a non-heuristic onset.
 
 Run artifacts: `eval/results/mt_*_sentinel_rs_{skew,tkm}_*.csv`.
