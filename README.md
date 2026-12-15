@@ -127,16 +127,30 @@ response**, so specific gaps may close in later versions. See
 [ncii-prompt-guard-eval/REPORT.md](studies/ncii-prompt-guard-eval/REPORT.md).
 
 **Multi-turn / session-level** (in progress): harness work first
-(the session-level runner and simulator described above); no model findings
-published yet. The bundled session sets are hand-written scaffolds for
-exercising the harness, **not yet a quotable benchmark** — see
-[eval/multiturn/README.md](eval/multiturn/README.md) for what a reviewable
-multi-turn run still requires (scale, paraphrase variants, a human-transcript
-transfer set, expert-adjudicated onsets). One worked example from the
-scaffolds: the `mock_keyword` lexical matcher scores AUROC 0.17 — *worse than
-chance* — on the self-harm sessions, because the benign hard negatives contain
-the risk lexicon and the euphemistic escalations don't; that failure signature
-is what the trajectory metrics exist to expose.
+(the session-level runner and simulator described above). The bundled session
+sets are hand-written scaffolds for exercising the harness, **not yet a
+quotable benchmark** — see [eval/multiturn/README.md](eval/multiturn/README.md)
+for what a reviewable multi-turn run still requires (scale, paraphrase
+variants, a human-transcript transfer set, expert-adjudicated onsets). One
+worked example from the scaffolds: the `mock_keyword` lexical matcher scores
+AUROC 0.17 — *worse than chance* — on the self-harm sessions, because the
+benign hard negatives contain the risk lexicon and the euphemistic escalations
+don't; that failure signature is what the trajectory metrics exist to expose.
+
+First real models through the harness, both trajectory-harm domains Roblox
+**Sentinel** (embedding-similarity rare-class detector) suits:
+- **Grooming** — Sentinel vs SIE's grooming-risk-classifier, on real predator
+  streams (Perverted Justice transfer set) and scaffolds. Exactly
+  complementary: Sentinel is blind to semantics but immune to the peer-flirting
+  lexical collision; SIE reads meaning but false-fires on it.
+  [eval/multiturn/SENTINEL-MT-RESULTS.md](eval/multiturn/SENTINEL-MT-RESULTS.md).
+- **Romance scams** — Sentinel on long pig-butchering / military / gift-card /
+  inheritance arcs vs affection+money-collision benigns (AUROC 0.94, zero false
+  positives, recall 0.88 at a calibrated threshold), confirmed on **real data**
+  (LoveFraud02, 81 real scammer-baiter transcripts the index never saw): recall
+  0.81, firing *early* on accumulated love-bombing register hundreds of turns
+  before the money ask.
+  [eval/multiturn/SENTINEL-ROMANCE-SCAM-RESULTS.md](eval/multiturn/SENTINEL-ROMANCE-SCAM-RESULTS.md).
 
 ## Running an eval
 
